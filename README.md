@@ -1,77 +1,95 @@
-# RecPass — POC Ideathon P&D / REC'n'Play
+# RecPass: proof of concept for the P&D Ideathon at REC'n'Play
 
-Check-in de contexto por **tag NFC** + agente de mobilidade e acessibilidade para o Bairro do Recife.
+English · [Português](README.pt-BR.md)
 
-![RecPass: painel da organização no desktop e app do participante no celular](docs/img/hero.png)
+Context check-in with **NFC tags** plus a mobility and accessibility agent for Bairro do Recife, the historic district that hosts the REC'n'Play festival. It is meant for festival attendees (phone) and the organizing team (desktop).
 
-📚 Documentação completa (pesquisa, arquitetura, tags, painel, custos, pitch e roadmap) em [`docs/`](docs/README.md).
+Live: https://recpass.vercel.app · [System design](docs/SYSTEM_DESIGN.md) · [Research, pitch and roadmap](docs/README.md) (in Portuguese)
+
+The interface is in Brazilian Portuguese.
+
+![RecPass: organizer dashboard on desktop and attendee app on mobile](docs/img/hero.png)
 
 ## Demo
 
 <p align="center">
-  <img src="docs/img/recpass-demo.gif" alt="Demonstração do RecPass: check-in por tag NFC, sala lotada com alternativas, modo guia, recomendações, rota acessível, agente, perfil e painel da organização" width="900">
+  <img src="docs/img/recpass-demo.gif" alt="RecPass demo: NFC tag check-in, full room with alternatives, guide mode, recommendations, accessible route, agent, profile and organizer dashboard" width="900">
 </p>
 
-## Principais funcionalidades
+## Main features
 
-O app do participante foi feito para o **celular**; o painel da organização, para o **desktop**.
+The attendee app is designed for **mobile**; the organizer dashboard for **desktop**.
 
 | | | |
 |:---:|:---:|:---:|
-| ![Check-in por tag NFC](docs/img/feat-checkin-nfc.png) | ![Sala lotada e alternativas](docs/img/feat-sala-lotada.png) | ![Modo guia do patrimônio](docs/img/feat-modo-guia.png) |
-| **Check-in por tag NFC**<br>Encostou o celular, abriu a página daquele andar e daquela sala. Sem app e sem GPS. | **Sala lotada → alternativas**<br>Se lotou, mostra atividades parecidas que ainda dão tempo de alcançar. | **Modo guia do patrimônio**<br>A história do prédio em 30 s, em áudio, na própria tag. |
-| ![Agora: recomendações ao vivo](docs/img/feat-agora.png) | ![Rota por perfil de mobilidade](docs/img/feat-mapa-rota.png) | ![Agente por texto e voz](docs/img/feat-agente.png) |
-| **Agora**<br>Recomendações para o seu perfil, com a lotação em forma de "bateria". | **Rota por perfil de mobilidade**<br>Cadeira de rodas, criança de colo, baixa visão: evita paralelepípedo e degraus. | **Agente por texto e voz**<br>Responde com rota, lotação e alternativas usando as mesmas ferramentas do app. |
-| ![Perfil e arquétipos](docs/img/feat-perfil.png) | | |
-| **Perfil e arquétipos**<br>Diagnóstico de 1 min (Chico Science, Ariano, Nassau…) ou contas demo. | | |
+| ![NFC tag check-in](docs/img/feat-checkin-nfc.png) | ![Full room and alternatives](docs/img/feat-sala-lotada.png) | ![Heritage guide mode](docs/img/feat-modo-guia.png) |
+| **NFC tag check-in**<br>Tap the phone and the page for that floor and room opens. No app, no GPS. | **Full room, alternatives**<br>If a session is full, it shows similar ones you can still reach in time. | **Heritage guide mode**<br>The story of the building in 30 s, with audio, on the tag page itself. |
+| ![Live recommendations](docs/img/feat-agora.png) | ![Route by mobility profile](docs/img/feat-mapa-rota.png) | ![Text and voice agent](docs/img/feat-agente.png) |
+| **Now**<br>Recommendations for your profile, with occupancy drawn as a "battery". | **Route by mobility profile**<br>Wheelchair, small child, low vision: avoids cobblestones and steps. | **Text and voice agent**<br>Answers with routes, occupancy and alternatives using the same tools as the app. |
+| ![Profile and archetypes](docs/img/feat-perfil.png) | | |
+| **Profile and archetypes**<br>One-minute quiz (Chico Science, Ariano, Nassau and others) or demo accounts. | | |
 
-### Painel da organização (desktop)
+### Organizer dashboard (desktop)
 
-![Painel da organização: mapa de calor, sugestões, polos e check-ins ao vivo](docs/img/feat-painel-org.png)
+![Organizer dashboard: heat map, suggestions, venues and live check-ins](docs/img/feat-painel-org.png)
 
-Mapa de calor dos polos, check-ins NFC ao vivo, sugestões do sistema e o botão **Destacar**, que leva público de um polo cheio para um vazio.
+Venue heat map, live NFC check-ins, system suggestions and a **highlight** button that moves audience from a crowded venue to an empty one.
 
-> As imagens foram geradas a partir do app rodando localmente, com a conta demo "Marcos, cadeirante" e o relógio da simulação em 14:25.
+> The images above were generated from the app running locally, with the demo account "Marcos, wheelchair user" and the simulation clock at 14:25.
 
-## Rodar
+### Screenshots of the deployed site
+
+| Dashboard `/org` | Tag `/t/nerd-terreo` | Map `/mapa` |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/org-desktop.png" alt="Organizer dashboard on the deployed site" width="480"> | <img src="docs/screenshots/tag-mobile.png" alt="Tag page on mobile" width="200"> | <img src="docs/screenshots/map-mobile.png" alt="Heat map on mobile" width="200"> |
+
+## Stack
+
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Leaflet, OpenAI and Google GenAI SDKs, Supabase (optional), PWA, hosted on Vercel.
+
+## Running locally
 
 ```bash
 npm install
-cp .env.example .env.local   # opcional: OPENAI_API_KEY (ou GEMINI_API_KEY) e SUPABASE_* (sem elas: modo regras + estado em memória)
+cp .env.example .env.local   # optional: OPENAI_API_KEY (or GEMINI_API_KEY) and SUPABASE_* (without them: rules mode + in-memory state)
 npm run dev                   # http://localhost:3000
 ```
 
-## Telas
+## Screens
 
-| Rota | O quê |
+| Route | What it does |
 |---|---|
-| `/` | Agora: recomendações e programação ao vivo com a lotação em forma de "bateria" |
-| `/t/<id>` | O que abre ao encostar o celular na tag: você está aqui, guia do patrimônio, sala lotada → alternativas, agente |
-| `/mapa` | Mapa de calor + rota por perfil de mobilidade (piso liso × paralelepípedo × degraus) |
-| `/agente` | Chat (texto e voz). O botão 🎙️ flutuante abre a "chamada" com cota de 3 min a cada 2 h |
-| `/perfil` | 7 contas demo + autodiagnóstico (Chico Science, Ariano, Nassau, Paulo Freire, Naná, Clarice) |
-| `/org` | Painel da organização: mapa de calor, destaque de polos vazios, auto-equilíbrio, check-ins ao vivo, relógio da simulação |
-| `/tags` | Gravar e ler as tags pelo Chrome Android (Web NFC) ou copiar a URL para o app NFC Tools |
+| `/` | Now: recommendations and live schedule with occupancy as a "battery" |
+| `/t/<id>` | What opens when the phone touches a tag: you are here, heritage guide, full room and alternatives, agent |
+| `/mapa` | Heat map and route by mobility profile (smooth pavement, cobblestone, steps) |
+| `/agente` | Chat (text and voice). The floating microphone button opens a "call" with a quota of 3 min every 2 h |
+| `/perfil` | 7 demo accounts and the self-assessment quiz (Chico Science, Ariano, Nassau, Paulo Freire, Naná, Clarice) |
+| `/org` | Organizer dashboard: heat map, highlight empty venues, auto-balance, live check-ins, simulation clock |
+| `/tags` | Write and read tags with Chrome on Android (Web NFC) or copy the URL to the NFC Tools app |
 
-## Arquitetura de custo
+## Cost architecture
 
-- **Sem IA (custo zero, roda no aparelho):** rotas (Dijkstra com peso de piso, degraus e multidão por perfil), lotação, recomendações e a distribuição de fluxo — tudo em `src/lib/engine.ts`.
-- **Roteador econômico:** perguntas com intenção clara (rota, banheiro, embarque) são respondidas por `agent-fallback.ts` sem chamar a IA.
-- **IA só para conversa aberta:** OpenAI `gpt-4.1-mini` (ou Gemini Flash-Lite, conforme a chave configurada), que conversa e chama as ferramentas determinísticas. Sem internet, cai para as regras.
+- **No AI (no cost, runs on the device):** routes (Dijkstra weighted by pavement, steps and crowd per profile), occupancy, recommendations and flow distribution, all in `src/lib/engine.ts`.
+- **Cheap router:** questions with a clear intent (route, restroom, boarding) are answered by `agent-fallback.ts` without calling a model.
+- **AI only for open conversation:** OpenAI `gpt-4.1-mini` (or Gemini Flash-Lite, depending on the configured key), which talks and calls the deterministic tools. Without internet it falls back to the rules.
 
 ## Supabase
 
 ```bash
-supabase link --project-ref <ref-do-recpass>
+supabase link --project-ref <recpass-project-ref>
 supabase db push
 ```
 
 ## Tags
 
-NTAG213: cada tag guarda só `https://<domínio>/t/<id>`. O significado de cada id fica em `TAGS` (`src/lib/data.ts`).
+NTAG213: each tag stores only `https://<domain>/t/<id>`. The meaning of each id lives in `TAGS` (`src/lib/data.ts`).
 
-## Limitações da POC
+## Proof of concept limitations
 
-- A programação, a lotação e as coordenadas são simuladas ou aproximadas.
-- O estado compartilhado usa o Supabase quando `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` estão definidos (migração em `supabase/migrations`). Sem elas, fica em memória. A atualização é por polling a cada 3 s; o próximo passo é o Realtime.
-- A cota de voz é controlada no navegador. Em produção precisa ser no servidor, por usuário.
+- Schedule, occupancy and coordinates are simulated or approximate.
+- Shared state uses Supabase when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set (migrations in `supabase/migrations`). Without them it stays in memory. Updates come from polling every 3 s; the next step is Realtime.
+- The voice quota is enforced in the browser. In production it has to be enforced on the server, per user.
+
+## Status and next steps
+
+This is a proof of concept with no automated tests. Before opening it to the public it still needs: protection for `/org` and `POST /api/state` (currently unauthenticated), server-side limits on AI and feedback calls, Realtime instead of polling, and real schedule and pavement data. See [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) and [docs/07-roadmap.md](docs/07-roadmap.md).
