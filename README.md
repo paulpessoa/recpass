@@ -14,9 +14,11 @@ Tap your phone on an NFC tag and get context-aware, accessible guidance for the 
 
 ![RecPass: organizer dashboard on desktop and participant app on mobile](docs/img/hero.png)
 
-**Live demo:** https://recpass.vercel.app
+**Live demo:** https://recpass.vercel.app · [System design](docs/SYSTEM_DESIGN.md) · [Research, pitch and roadmap](docs/README.md) (in Portuguese)
 
-Proof of concept built at the **Ideathon P&D Design 2026** (CESAR + Porto Digital), Challenge 4 (Mobility) crossed with Challenge 3 (Accessibility). Full project documentation (research, architecture, tags, dashboard, costs, pitch and roadmap, in Portuguese) lives in [`docs/`](docs/README.md).
+*The interface is in Brazilian Portuguese.*
+
+Proof of concept built at the **Ideathon P&D Design 2026** (CESAR + Porto Digital), Challenge 4 (Mobility) crossed with Challenge 3 (Accessibility).
 
 ## Demo
 
@@ -51,7 +53,13 @@ The participant app is designed for **mobile**; the organizer dashboard for **de
 
 Heat map of the venues, live NFC check-ins, system suggestions and a **Highlight** button that nudges people from a crowded venue to an empty one. Ethical limits: boosting only reorders options that already match at least 50% of a person's profile, nothing is hidden, and boosted suggestions carry a visible 🌿 label ([docs/04-painel-organizacao.md](docs/04-painel-organizacao.md)).
 
-> Screenshots were taken from the app running locally, with the demo account "Marcos, cadeirante" and the simulation clock at 14:25.
+> Screenshots above were taken from the app running locally, with the demo account "Marcos, cadeirante" and the simulation clock at 14:25.
+
+### Screenshots of the deployed site
+
+| Dashboard `/org` | Tag `/t/nerd-terreo` | Map `/mapa` |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/org-desktop.png" alt="Organizer dashboard on the deployed site" width="480"> | <img src="docs/screenshots/tag-mobile.png" alt="Tag page on mobile" width="200"> | <img src="docs/screenshots/map-mobile.png" alt="Heat map on mobile" width="200"> |
 
 ### Screens
 
@@ -61,7 +69,7 @@ Heat map of the venues, live NFC check-ins, system suggestions and a **Highlight
 | `/t/<id>` | What opens when you tap a tag: you are here, heritage guide, full room → alternatives, stairs → accessible entrance, boarding points, agent |
 | `/mapa` | Heat map + route by mobility profile (smooth floor × cobblestones × steps) |
 | `/agente` | Chat (text and voice). The floating 🎙️ button opens a "call" with a 3 min per 2 h quota |
-| `/perfil` | 7 demo accounts + self-assessment quiz with Pernambuco archetypes; heritage guide on/off |
+| `/perfil` | 7 demo accounts + self-assessment quiz with Pernambuco archetypes (Chico Science, Ariano, Nassau, Paulo Freire, Naná, Clarice); heritage guide on/off |
 | `/org` | Organizer dashboard: heat map, highlight empty venues, auto-balance, live check-ins, simulation clock |
 | `/tags` | Write, read and clear tags from Chrome on Android (Web NFC), or copy the URL for the NFC Tools app |
 
@@ -87,7 +95,7 @@ Other highlights:
 | Offline | Service worker + web manifest | The event network saturates at peak times |
 | Hardware | NTAG213 NFC stickers, Web NFC (`NDEFReader`) | Each tag stores only `https://<domain>/t/<id>`; meaning lives on the server |
 
-## Architecture
+## Architecture & cost model
 
 ```mermaid
 flowchart LR
@@ -103,7 +111,13 @@ flowchart LR
   App -->|"offline fallback"| Engine
 ```
 
-Principle: **algorithm first, AI only for conversation.** Detailed component, flow, sequence and data-model diagrams are in [docs/architecture.md](docs/architecture.md).
+Principle: **algorithm first, AI only for conversation.**
+
+- **No AI (no cost, runs on the device):** routes (Dijkstra weighted by pavement, steps and crowd per profile), occupancy, recommendations and flow distribution, all in `src/lib/engine.ts`.
+- **Cheap router:** questions with a clear intent (route, restroom, boarding) are answered by `agent-fallback.ts` without calling a model.
+- **AI only for open conversation:** OpenAI `gpt-4.1-mini` (or Gemini Flash-Lite, depending on the configured key), which talks and calls the deterministic tools. Without internet it falls back to the rules.
+
+Detailed component, flow, sequence and data-model diagrams are in [docs/architecture.md](docs/architecture.md) and [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md).
 
 ## Getting started
 
@@ -156,7 +170,7 @@ Migrations are in `supabase/migrations`.
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript config) |
 
-There is no automated test suite yet. The project's pre-commit check (from `CLAUDE.md`) is `npx tsc --noEmit && npx eslint src && npm run build`.
+There is no automated test suite yet. Pre-commit check: `npx tsc --noEmit && npx eslint src && npm run build`.
 
 ### NFC tags
 
@@ -183,15 +197,16 @@ src/
     data.ts            Mock data: venues, street graph, schedule, personas, archetypes, tags
 public/sw.js           Service worker (offline shell and visited pages)
 supabase/migrations/   SQL schema (state tables and feedback)
-docs/                  Project documentation (Portuguese) and images
+docs/                  Project documentation (Portuguese), system design and images
 ```
 
 ## Documentation
 
-New in this repo:
+Architecture & design:
 
 - [Architecture](docs/architecture.md) ([PT](docs/architecture.pt-BR.md)): components, user flows, sequence diagrams, data model, trade-offs
 - [Design system](docs/design-system.md) ([PT](docs/design-system.pt-BR.md)): colors, typography, components, accessibility
+- [System design](docs/SYSTEM_DESIGN.md): technical overview and production hardening notes
 
 Original project docs (Portuguese):
 
@@ -214,12 +229,14 @@ Original project docs (Portuguese):
 - Schedule, occupancy and coordinates are simulated or approximate.
 - Shared state updates by polling every 3 s; Supabase Realtime is the planned next step.
 - The voice quota is enforced in the browser; in production it needs to be server-side, per user.
+- `/org` and `POST /api/state` are currently unauthenticated, and there are no automated tests or server-side rate limits on AI/feedback calls yet.
 - Heritage stories are demo content pending curation.
 
 ## Roadmap
 
-From [docs/07-roadmap.md](docs/07-roadmap.md) and [docs/09](docs/09-estado-e-proximos-passos.md):
+From [docs/07-roadmap.md](docs/07-roadmap.md), [docs/09](docs/09-estado-e-proximos-passos.md) and [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md):
 
+- [ ] Protect `/org` and `POST /api/state` with authentication and add server-side rate limits on AI and feedback calls
 - [ ] Real festival schedule and real venue coordinates and entrances
 - [ ] Field survey of street surfaces, curb cuts and side ramps with wheelchair users
 - [ ] Supabase Realtime instead of polling, server-side voice quota, signed tag URLs (HMAC)

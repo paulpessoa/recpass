@@ -14,9 +14,9 @@ Encoste o celular numa tag NFC e receba orientação acessível e com contexto p
 
 ![RecPass: painel da organização no desktop e app do participante no celular](docs/img/hero.png)
 
-**Demo no ar:** https://recpass.vercel.app
+**Demo no ar:** https://recpass.vercel.app · [Desenho do sistema](docs/SYSTEM_DESIGN.md) (em inglês) · [Documentação completa](docs/README.md)
 
-POC criada no **Ideathon P&D Design 2026** (CESAR + Porto Digital), no Desafio 4 (Mobilidade) cruzado com o Desafio 3 (Acessibilidade). A documentação completa (pesquisa, arquitetura, tags, painel, custos, pitch e roadmap) está em [`docs/`](docs/README.md).
+POC criada no **Ideathon P&D Design 2026** (CESAR + Porto Digital), no Desafio 4 (Mobilidade) cruzado com o Desafio 3 (Acessibilidade).
 
 ## Demo
 
@@ -51,7 +51,13 @@ O app do participante foi feito para o **celular**; o painel da organização, p
 
 Mapa de calor dos polos, check-ins NFC ao vivo, sugestões do sistema e o botão **Destacar**, que leva público de um polo cheio para um vazio. Limites éticos: o destaque só reordena opções que já combinam pelo menos 50% com o perfil, nada é escondido e a sugestão impulsionada aparece com o selo 🌿 ([docs/04-painel-organizacao.md](docs/04-painel-organizacao.md)).
 
-> As imagens foram geradas a partir do app rodando localmente, com a conta demo "Marcos, cadeirante" e o relógio da simulação em 14:25.
+> As imagens acima foram geradas a partir do app rodando localmente, com a conta demo "Marcos, cadeirante" e o relógio da simulação em 14:25.
+
+### Capturas do site no ar
+
+| Painel `/org` | Tag `/t/nerd-terreo` | Mapa `/mapa` |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/org-desktop.png" alt="Painel da organização no site publicado" width="480"> | <img src="docs/screenshots/tag-mobile.png" alt="Página de uma tag no celular" width="200"> | <img src="docs/screenshots/map-mobile.png" alt="Mapa de calor no celular" width="200"> |
 
 ### Telas
 
@@ -61,7 +67,7 @@ Mapa de calor dos polos, check-ins NFC ao vivo, sugestões do sistema e o botão
 | `/t/<id>` | O que abre ao encostar na tag: você está aqui, guia do patrimônio, sala lotada → alternativas, escadaria → acesso universal, pontos de embarque, agente |
 | `/mapa` | Mapa de calor + rota por perfil de mobilidade (piso liso × paralelepípedo × degraus) |
 | `/agente` | Chat (texto e voz). O botão 🎙️ flutuante abre a "chamada" com cota de 3 min a cada 2 h |
-| `/perfil` | 7 contas demo + autodiagnóstico com arquétipos pernambucanos; liga/desliga do modo guia |
+| `/perfil` | 7 contas demo + autodiagnóstico com arquétipos pernambucanos (Chico Science, Ariano, Nassau, Paulo Freire, Naná, Clarice); liga/desliga do modo guia |
 | `/org` | Painel da organização: mapa de calor, destaque de polos vazios, auto-equilíbrio, check-ins ao vivo, relógio da simulação |
 | `/tags` | Gravar, ler e limpar as tags pelo Chrome Android (Web NFC) ou copiar a URL para o app NFC Tools |
 
@@ -87,7 +93,7 @@ Outros destaques:
 | Offline | Service worker + manifest | A rede do evento satura nos horários de pico |
 | Hardware | Etiquetas NFC NTAG213, Web NFC (`NDEFReader`) | Cada tag guarda só `https://<domínio>/t/<id>`; o significado fica no servidor |
 
-## Arquitetura
+## Arquitetura e custo
 
 ```mermaid
 flowchart LR
@@ -103,7 +109,13 @@ flowchart LR
   App -->|"reserva offline"| Engine
 ```
 
-Princípio: **algoritmo primeiro, IA só na conversa.** Os diagramas de componentes, fluxos, sequência e modelo de dados estão em [docs/architecture.pt-BR.md](docs/architecture.pt-BR.md).
+Princípio: **algoritmo primeiro, IA só na conversa.**
+
+- **Sem IA (custo zero, roda no aparelho):** rotas (Dijkstra com peso de piso, degraus e multidão por perfil), lotação, recomendações e a distribuição de fluxo — tudo em `src/lib/engine.ts`.
+- **Roteador econômico:** perguntas com intenção clara (rota, banheiro, embarque) são respondidas por `agent-fallback.ts` sem chamar a IA.
+- **IA só para conversa aberta:** OpenAI `gpt-4.1-mini` (ou Gemini Flash-Lite, conforme a chave configurada), que conversa e chama as ferramentas determinísticas. Sem internet, cai para as regras.
+
+Os diagramas de componentes, fluxos, sequência e modelo de dados estão em [docs/architecture.pt-BR.md](docs/architecture.pt-BR.md) e [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) (em inglês).
 
 ## Como rodar
 
@@ -156,7 +168,7 @@ As migrações ficam em `supabase/migrations`.
 | `npm run start` | Serve o build de produção |
 | `npm run lint` | ESLint (config core-web-vitals + TypeScript do Next) |
 
-Ainda não há testes automatizados. A checagem antes de commitar (do `CLAUDE.md`) é `npx tsc --noEmit && npx eslint src && npm run build`.
+Ainda não há testes automatizados. Checagem antes de commitar: `npx tsc --noEmit && npx eslint src && npm run build`.
 
 ### Tags NFC
 
@@ -183,15 +195,16 @@ src/
     data.ts            Dados mock: locais, grafo de ruas, programação, personas, arquétipos, tags
 public/sw.js           Service worker (shell offline e páginas visitadas)
 supabase/migrations/   Schema SQL (tabelas de estado e feedback)
-docs/                  Documentação do projeto e imagens
+docs/                  Documentação do projeto, desenho do sistema e imagens
 ```
 
 ## Documentação
 
-Novos neste repositório:
+Arquitetura e design:
 
 - [Arquitetura](docs/architecture.pt-BR.md) ([EN](docs/architecture.md)): componentes, fluxos, diagramas de sequência, modelo de dados, trade-offs
 - [Design system](docs/design-system.pt-BR.md) ([EN](docs/design-system.md)): cores, tipografia, componentes, acessibilidade
+- [Desenho do sistema](docs/SYSTEM_DESIGN.md) (EN): visão técnica e pendências para produção
 
 Documentação original do projeto:
 
@@ -213,13 +226,15 @@ Documentação original do projeto:
 
 - A programação, a lotação e as coordenadas são simuladas ou aproximadas.
 - O estado compartilhado é atualizado por polling a cada 3 s; o próximo passo é o Supabase Realtime.
-- A cota de voz é controlada no navegador. Em produção precisa ser no servidor, por usuário.
+- A cota de voz é controlada no navegador; em produção precisa ser no servidor, por usuário.
+- `/org` e `POST /api/state` ainda não têm autenticação, e faltam testes automatizados e limites no servidor para chamadas de IA e feedback.
 - As histórias dos prédios são conteúdo de demonstração e precisam passar pela curadoria.
 
 ## Roadmap
 
-A partir de [docs/07-roadmap.md](docs/07-roadmap.md) e [docs/09](docs/09-estado-e-proximos-passos.md):
+A partir de [docs/07-roadmap.md](docs/07-roadmap.md), [docs/09](docs/09-estado-e-proximos-passos.md) e [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md):
 
+- [ ] Proteger `/org` e `POST /api/state` com autenticação e limitar no servidor as chamadas de IA e de feedback
 - [ ] Programação real do festival e coordenadas e acessos reais dos polos
 - [ ] Levantamento em campo de piso, rebaixamentos de calçada e rampas laterais, com cadeirantes
 - [ ] Supabase Realtime no lugar do polling, cota de voz no servidor, tags com URL assinada (HMAC)
